@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sombras do Abismo — Jogo de Terror</title>
+
+  <!-- Fonte -->
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#07060a;
+      --accent:#e23b3b;
+      --muted:#9aa0a6;
+      --glass: rgba(255,255,255,0.04);
+    }
+
+    /* Reset simples */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(ellipse at 10% 10%, rgba(226,59,59,0.03), transparent 10%),
+                  radial-gradient(ellipse at 90% 90%, rgba(0,0,0,0.6), transparent 20%),
+                  var(--bg);
+      color:#e8e8e8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+    }
+
+    /* Container principal */
+    .card{
+      width:100%;
+      max-width:1100px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:0;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    /* Coluna esquerda: hero */
+    .hero{
+      padding:48px;
+      position:relative;
+      min-height:520px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:18px;
+    }
+
+    .logo{
+      font-family: "UnifrakturCook", serif;
+      font-size:56px;
+      letter-spacing:2px;
+      color:var(--accent);
+      text-shadow: 0 6px 30px rgba(226,59,59,0.06), 0 0 18px rgba(226,59,59,0.06);
+      transform:translateZ(0);
+      display:inline-block;
+      line-height:0.9;
+    }
+
+    .tag{
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      font-size:12px;
+    }
+
+    .desc{
+      font-size:18px;
+      color:#dcdcdc;
+      max-width:60ch;
+      line-height:1.5;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    }
+
+    .actions{
+      margin-top:12px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .btn{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.06);
+      color:#fff;
+      padding:12px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      transition:transform .18s ease, box-shadow .18s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .btn:hover{ transform:translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.6) }
+    .btn.primary{
+      background: linear-gradient(90deg, rgba(226,59,59,0.18), rgba(226,59,59,0.08));
+      border:1px solid rgba(226,59,59,0.28);
+      color:#fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    /* Coluna direita: painel com arte e infos */
+    .side{
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.6)),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="%23000000" stop-opacity="0.2"/><stop offset="1" stop-color="%23000000" stop-opacity="0.6"/></linearGradient></defs><rect width="100%" height="100%" fill="url(%23g)"/></svg>') center/cover no-repeat;
+      padding:28px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .poster{
+      width:100%;
+      height:320px;
+      border-radius:12px;
+      overflow:hidden;
+      position:relative;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(226,59,59,0.06), transparent 10%),
+        linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.6));
+    }
+
+    /* efeito de névoa animada */
+    .poster::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      mix-blend-mode:overlay;
+      pointer-events:none;
+    }
+
+    .poster .art{
+      position:absolute;
+      inset:0;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(226,59,59,0.06), transparent 10%),
+        url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSM0Vy9bavG5wix32WUcU5xVZ2WDqilYR5IWA&s');
+      background-size:cover;
+      background-position:center;
+      filter:grayscale(20%) contrast(0.9) brightness(0.45);
+      transform:scale(1.04);
+      transition:transform .9s ease;
+    }
+
+    .poster:hover .art{ transform:scale(1.08) }
+
+    .meta{
+      width:100%;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .meta .info{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .pill{
+      background:var(--glass);
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:13px;
+      color:var(--muted);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .rating{
+      color:var(--accent);
+      font-weight:700;
+      font-size:18px;
+      letter-spacing:0.6px;
+    }
+
+    /* footer interno */
+    .foot{
+      margin-top:8px;
+      width:100%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* glitch title */
+    .glitch{
+      position:relative;
+      display:inline-block;
+    }
+    .glitch span{
+      position:relative;
+      display:inline-block;
+    }
+    .glitch::before, .glitch::after{
+      content:attr(data-text);
+      position:absolute;
+      left:0; top:0;
+      width:100%;
+      overflow:hidden;
+      clip:rect(0,900px,0,0);
+    }
+    .glitch::before{
+      animation:glitchTop 2.8s infinite linear;
+      color:rgba(226,59,59,0.9);
+      z-index:2;
+      mix-blend-mode:screen;
+    }
+    .glitch::after{
+      animation:glitchBottom 3.2s infinite linear;
+      color:rgba(0,200,255,0.06);
+      z-index:1;
+      mix-blend-mode:overlay;
+    }
+    @keyframes glitchTop{
+      0%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      10%{clip:rect(10px,9999px,60px,0); transform:translate(-2px,-2px)}
+      20%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      30%{clip:rect(30px,9999px,90px,0); transform:translate(2px,-1px)}
+      40%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      100%{clip:rect(0,9999px,0,0)}
+    }
+    @keyframes glitchBottom{
+      0%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      15%{clip:rect(60px,9999px,120px,0); transform:translate(2px,2px)}
+      35%{clip:rect(0,9999px,0,0); transform:translate(0,0)}
+      55%{clip:rect(20px,9999px,80px,0); transform:translate(-2px,1px)}
+      100%{clip:rect(0,9999px,0,0)}
+    }
+
+    /* Responsividade */
+    @media (max-width:980px){
+      .card{grid-template-columns:1fr; padding:0}
+      .side{order:-1; padding:20px}
+      .hero{padding:28px}
+      .logo{font-size:44px}
+      .poster{height:260px}
+    }
+
+    @media (max-width:520px){
+      body{padding:18px}
+      .logo{font-size:36px}
+      .desc{font-size:15px}
+      .poster{height:200px}
+      .card{border-radius:12px}
+    }
+
+    /* small ambient flicker */
+    @keyframes flicker {
+      0% { opacity:1 }
+      5% { opacity:0.96 }
+      7% { opacity:0.98 }
+      10% { opacity:0.95 }
+      100% { opacity:1 }
+    }
+    .ambient { animation: flicker 6s infinite; }
+  </style>
+</head>
+<body>
+  <main class="card ambient" role="main" aria-labelledby="title">
+    <section class="hero" aria-label="Apresentação">
+      <div class="tag">Jogo de Terror</div>
+      <h1 id="title" class="logo glitch" data-text="Sombras do Abismo"><span>freddy fazbear</span></h1>
+
+      <p class="desc">
+        olá vc esta no mundo dos sonhos ou melhor pesadelos a onde vc era só um vigilante e no outro vc é aterorizado por animatronics e é assim que falo para vc seja bem vindo a pizzaria freddy fazbear 
+        
+      </p>
+
+      <div class="actions" role="group" aria-label="Ações principais">
+  <a href="https://playhop.com/pt/app/five-nights-at-freddys-183657?utm_source=game_promo_catalog&yclid=5709841539808624639" class="btn primary" id="playBtn" title="Jogar agora">Jogar</a>
+  <a href="https://exemplo.com/trailer" class="btn" id="trailerBtn" title="Assistir trailer">Assistir Trailer</a>
+  <a href="https://exemplo.com/novidades" class="btn" id="subscribeBtn" title="Receber novidades">Receber Novidades</a>
+</div>
+
+
+      <div style="margin-top:18px; display:flex; gap:12px; align-items:center;">
+        <div class="pill">Modo: Single Player</div>
+         <div class="pill">Classificação: livre</div>
+      </div>
+
+      <div style="margin-top:22px; color:var(--muted); font-size:13px;">
+        <strong>Dica</strong>: explore casas com lanternas; nem tudo que brilha é seguro.
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Painel lateral">
+  <div class="poster" role="img" aria-label="Arte do jogo">
+    <div class="art">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8tQcSmgXsludPw7O9TURwoilk71xnUUeyTg&s" alt="Arte do jogo" style="width:100%; height:auto;">
+    </div>
+  </div>
+</aside>
+      <div class="meta">
+        <div class="info">
+          <div class="pill">Ambientação</div>
+          <div class="pill">Survival Horror</div>
+        </div>
+        <div class="rating">8.7</div>
+      </div>
+  
+
+      <div class="foot">
+        <div>Desenvolvedor <strong style="color:#fff">Nocturne Studio</strong></div>
+        <div style="color:var(--muted)">Versão Alpha</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal simples e scripts -->
+  <div id="modal" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.6); z-index:60;">
+    <div style="width:90%; max-width:900px; background:#0b0b0d; border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.03); box-shadow:0 20px 60px rgba(0,0,0,0.8);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <strong style="font-size:18px">Trailer</strong>
+        <button id="closeModal" style="background:transparent; border:0; color:var(--muted); font-size:18px; cursor:pointer">✕</button>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="position:relative; padding-top:56.25%; background:#000; border-radius:8px; overflow:hidden;">
+          <!-- vídeo fictício: substitua src por trailer real -->
+          <iframe id="trailerFrame" src="about:blank" style="position:absolute; inset:0; width:100%; height:100%; border:0;" title="Trailer"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Interações básicas
+    const trailerBtn = document.getElementById('trailerBtn');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    const trailerFrame = document.getElementById('trailerFrame');
+    const playBtn = document.getElementById('playBtn');
+    const subscribeBtn = document.getElementById('subscribeBtn');
+
+    trailerBtn.addEventListener('click', () => {
+      // Exemplo: vídeo do YouTube (substitua pelo trailer real)
+      trailerFrame.src = "https://www.youtube.com/embed/ScMzIvxBSi4?autoplay=1&rel=0";
+      modal.style.display = "flex";
+    });
+
+    closeModal.addEventListener('click', () => {
+      trailerFrame.src = "about:blank";
+      modal.style.display = "none";
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        trailerFrame.src = "about:blank";
+        modal.style.display = "none";
+      }
+    });
+
+    playBtn.addEventListener('click', () => {
+      // Simula iniciar demo: aqui você pode redirecionar para download ou página de jogo
+      alert("Iniciando demo... (substitua por ação real)");
+    });
+
+    subscribeBtn.addEventListener('click', () => {
+      const email = prompt("Deixe seu e-mail para receber novidades:");
+      if (email && /\S+@\S+\.\S+/.test(email)) {
+        alert("Obrigado! Você será notificado.");
+      } else if (email) {
+        alert("E-mail inválido.");
+      }
+    });
+
+    // Pequeno efeito de sombreamento aleatório para aumentar tensão
+    (function ambientPulse(){
+      const card = document.querySelector('.card');
+      let t = 0;
+      setInterval(() => {
+        t = (t + 1) % 1000;
+        const glow = 0.02 + Math.abs(Math.sin(t/120)) * 0.06;
+        card.style.boxShadow = `0 10px 40px rgba(0,0,0,${0.7 + glow})`;
+      }, 300);
+    })();
+  </script>
+</body>
+</html>
